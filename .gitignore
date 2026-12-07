@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+backend/var/
+backend/.venv/
+frontend/.dart_tool/
+frontend/build/
