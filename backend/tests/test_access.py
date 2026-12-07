@@ -200,6 +200,15 @@ def test_company_job_scope_catalog_and_completion(client, db):
         json={"company_id": hill["id"]},
         headers=auth(jordan),
     ).status_code == 201
+    hires = client.get(f"/properties/{maple['id']}/hires", headers=auth(jordan))
+    assert hires.status_code == 200
+    assert hires.json()[0]["company_id"] == hill["id"]
+    assert client.get(f"/properties/{maple['id']}/hires", headers=auth(riley)).status_code == 403
+    assert client.get(f"/properties/{maple['id']}/hires", headers=auth(casey)).status_code == 403
+    members = client.get(f"/companies/{hill['id']}/members", headers=auth(sam))
+    assert members.status_code == 200
+    assert any(row["role"] == "technician" for row in members.json())
+    assert client.get(f"/companies/{hill['id']}/members", headers=auth(jordan)).status_code == 403
 
     assert client.get(f"/properties/{maple['id']}/appliances", headers=auth(riley)).status_code == 403
     assert client.patch(

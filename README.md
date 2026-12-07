@@ -5,7 +5,7 @@ A record for the appliances in a home. The appliance keeps its history when it m
 | Path | What it is |
 |---|---|
 | `backend/` | FastAPI and PostgreSQL. This is the permission boundary. |
-| `frontend/` | Flutter app for iPhone, Android, and the web. Not generated yet: the Flutter SDK is not installed on the build machine. |
+| `frontend/` | Flutter app for iPhone, Android, and the web. |
 | `docs/` | Business rules, permissions, and the database. Read this before changing behavior. |
 | `infra/` | Local PostgreSQL. |
 
@@ -34,3 +34,12 @@ cd backend && uv run pytest
 ```
 
 The demo world from `python -m ara.seed` is described in [docs/seed-data.md](docs/seed-data.md).
+
+## Run the app
+
+```bash
+cd frontend
+flutter pub get
+flutter test
+flutter run -d chrome --dart-define=API_BASE=http://127.0.0.1:8000
+```

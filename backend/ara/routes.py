@@ -42,6 +42,8 @@ from ara.services import (
     get_request,
     grant_support_admin,
     hire_company,
+    list_company_members,
+    list_hires,
     invite_manager,
     invite_owner_claim,
     list_catalog,
@@ -336,6 +338,12 @@ def get_one_company(company_id: uuid.UUID, pair=Depends(db_user)):
     return {"id": str(company.id), "name": company.name}
 
 
+@router.get("/companies/{company_id}/members")
+def get_members(company_id: uuid.UUID, pair=Depends(db_user)):
+    user, db = pair
+    return list_company_members(db, user, company_id)
+
+
 @router.post("/companies/{company_id}/members", status_code=201)
 def post_member(company_id: uuid.UUID, body: MemberIn, pair=Depends(db_user)):
     user, db = pair
@@ -355,6 +363,12 @@ def post_draft(company_id: uuid.UUID, body: PropertyIn, pair=Depends(db_user)):
     user, db = pair
     prop = create_draft_property(db, user, company_id, body.model_dump())
     return property_out(prop)
+
+
+@router.get("/properties/{property_id}/hires")
+def get_hires(property_id: uuid.UUID, pair=Depends(db_user)):
+    user, db = pair
+    return list_hires(db, user, property_id)
 
 
 @router.post("/properties/{property_id}/hires", status_code=201)

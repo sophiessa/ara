@@ -518,6 +518,45 @@ def hire_company(db: Session, user: User, property_id: uuid.UUID, company_id: uu
     return link
 
 
+def list_hires(db: Session, user: User, property_id: uuid.UUID) -> list[dict]:
+    if db.get(Property, property_id) is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    require_read_property(db, user, property_id)
+    links = db.scalars(
+        select(PropertyCompanyLink).where(PropertyCompanyLink.property_id == property_id)
+    ).all()
+    rows = []
+    for link in links:
+        company = db.get(Company, link.company_id)
+        if company is not None:
+            rows.append({"company_id": str(company.id), "name": company.name})
+    return rows
+
+
+def list_company_members(db: Session, user: User, company_id: uuid.UUID) -> list[dict]:
+    if db.get(Company, company_id) is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    if not user.is_support_admin and not company_roles(db, user, company_id):
+        forbid()
+    memberships = db.scalars(
+        select(CompanyMembership).where(CompanyMembership.company_id == company_id)
+    ).all()
+    rows = []
+    for membership in memberships:
+        member = db.get(User, membership.user_id)
+        if member is None:
+            continue
+        rows.append(
+            {
+                "user_id": str(member.id),
+                "name": member.name,
+                "phone": member.phone,
+                "role": membership.role.value,
+            }
+        )
+    return rows
+
+
 def unhire_company(db: Session, user: User, property_id: uuid.UUID, company_id: uuid.UUID) -> None:
     require_manage_property(db, user, property_id)
     link = db.scalar(
